@@ -1,15 +1,16 @@
 {
-  "name": "devsecops-hello-world",
+  "name": "devsecops-backend",
   "version": "1.0.0",
-  "description": "Simple Hello World web application",
+  "description": "Backend API for DevSecOps Container Pipeline",
   "main": "app.js",
   "scripts": {
     "start": "node app.js"
   },
-  "keywords": ["hello", "world", "docker"],
+  "keywords": ["hello", "world", "docker", "backend"],
   "author": "DevSecOps",
   "license": "MIT",
   "dependencies": {
+    "cors": "^2.8.5",
     "express": "^4.18.2"
   }
 }

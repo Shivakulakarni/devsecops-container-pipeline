@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSecOps.ai - Automated Container Build Pipeline</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --brand-blue: #009edd;
+            --brand-dark-blue: #005c97;
+            --brand-sky: #38bdf8;
+            --success-green: #10b981;
+            --warning-gold: #f59e0b;
+            --danger-red: #ef4444;
+            --neutral-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            
+            --console-bg: #0f172a;
+            --console-border: #1e293b;
+            --console-text: #38bdf8;
+            --console-comment: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--neutral-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        /* --- HIGH-FIDELITY DEVSECOPS BANNER HEADER --- */
+        .banner-header {
+            background: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--border-color);
+            overflow: hidden;
+            position: relative;
+            min-height: 120px;
+            padding: 0 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .banner-left {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            height: 100%;
+        }
+
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-text-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        /* Stylized custom logo recreating the image logo */
+        .logo-main-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 42px;
+            font-weight: 500;
+            color: #009edd;
+            letter-spacing: -1.5px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-main-text .capital-sec {
+            color: #005c97;
+            font-weight: 700;
+        }
+
+        .logo-tagline {
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 3.5px;
+            color: #64748b;
+            margin-top: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Diagonal stripes next to logo */
+        .header-stripes {
+            display: flex;
+            gap: 12px;
+            transform: skewX(-32deg);
+            margin-left: 20px;
+            height: 160px;
+            align-items: center;
+            position: absolute;
+            left: 360px;
+            top: -20px;
+            opacity: 0.85;
+        }
+
+        .header-stripe-1 {
+            width: 28px;
+            background: var(--brand-blue);
+            height: 100%;
+        }
+
+        .header-stripe-2 {
+            width: 14px;
+            background: var(--brand-sky);
+            height: 100%;
+        }
+
+        /* Slanted banner on the right with address info */
+        .banner-right-polygon {
+            background: var(--brand-dark-blue);
+            color: #ffffff;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 20px 40px 20px 100px;
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 38%;
+            min-width: 320px;
+            clip-path: polygon(18% 0, 100% 0, 100% 100%, 0% 100%);
+            text-align: right;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .address-box {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .address-name {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            margin-bottom: 2px;
+        }
+
+        .address-line {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        /* --- DASHBOARD GRID --- */
+        .dashboard-container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 30px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 35px;
+            flex: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+            .banner-header {
+                flex-direction: column;
+                min-height: auto;
+                padding: 20px;
+                gap: 20px;
+            }
+            .banner-right-polygon {
+                position: relative;
+                width: 100%;
+                clip-path: none;
+                padding: 15px;
+                text-align: center;
+                border-radius: 8px;
+                margin-top: 10px;
+                justify-content: center;
+            }
+            .header-stripes {
+                display: none;
+            }
+        }
+
+        /* --- COMMON CARD STYLES --- */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 30px;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* --- LEFT COLUMN: ASSIGNMENT HUB --- */
+        .assignment-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            line-height: 1.2;
+            border-left: 4px solid var(--brand-blue);
+            padding-left: 15px;
+        }
+
+        .assignment-info-panel {
+            background: linear-gradient(135deg, rgba(0, 158, 221, 0.03) 0%, rgba(0, 92, 151, 0.03) 100%);
+            border: 1px dashed rgba(0, 158, 221, 0.25);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .info-label {
+            font-weight: 700;
+            color: var(--brand-dark-blue);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .info-desc {
+            font-size: 15px;
+            color: #334155;
+            margin-bottom: 15px;
+        }
+
+        .info-desc:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Interactive Checklist */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .task-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            position: relative;
+        }
+
+        .task-item:hover {
+            border-color: var(--brand-blue);
+            background-color: rgba(0, 158, 221, 0.01);
+        }
+
+        .task-item.completed {
+            border-color: rgba(16, 185, 129, 0.3);
+            background-color: rgba(16, 185, 129, 0.02);
+        }
+
+        .checkbox-container {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .task-item.completed .checkbox-container {
+            border-color: var(--success-green);
+            background-color: var(--success-green);
+        }
+
+        .checkbox-container svg {
+            width: 14px;
+            height: 14px;
+            stroke: white;
+            stroke-width: 3px;
+            fill: none;
+            display: none;
+        }
+
+        .task-item.completed .checkbox-container svg {
+            display: block;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .task-description {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .task-badge {
+            position: absolute;
+            right: 20px;
+            top: 16px;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .task-item.completed .task-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+
+        /* Deliverables Panel */
+        .deliverables-panel {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 24px;
+        }
+
+        .deliverables-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .deliverables-list {
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .deliverables-list li strong {
+            color: var(--text-dark);
+        }
+
+        /* --- RIGHT COLUMN: TEST BENCH --- */
+        .bench-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: -15px;
+            margin-bottom: 25px;
+        }
+
+        /* Live Status Panel */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .telemetry-card {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .telemetry-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .telemetry-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .telemetry-value.mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--danger-red);
+            display: inline-block;
+            box-shadow: 0 0 8px var(--danger-red);
+        }
+
+        .status-dot.active {
+            background-color: var(--success-green);
+            box-shadow: 0 0 8px var(--success-green);
+            animation: pulse-glow 1.5s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        /* Interactive Pipeline Map */
+        .pipeline-map-wrapper {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 25px 15px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+
+        .pipeline-title {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .pipeline-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 2;
+        }
+
+        .pipeline-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 28%;
+            text-align: center;
+        }
+
+        .node-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 22px;
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-node.active .node-icon-box {
+            background: rgba(0, 158, 221, 0.15);
+            border-color: var(--brand-blue);
+            color: var(--brand-sky);
+            box-shadow: 0 0 15px rgba(0, 158, 221, 0.3);
+        }
+
+        .pipeline-node.connected .node-icon-box {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--success-green);
+            color: var(--success-green);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .node-label {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .pipeline-node.active .node-label {
+            color: #ffffff;
+        }
+
+        .pipeline-link {
+            flex: 1;
+            height: 4px;
+            background: #1e293b;
+            position: relative;
+            margin: 0 -10px;
+            margin-top: -20px;
+            border-radius: 2px;
+        }
+
+        .pipeline-link-active {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--brand-blue), var(--brand-sky));
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .pipeline-link-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 8px #ffffff, 0 0 15px var(--brand-sky);
+            position: absolute;
+            top: -2px;
+            left: 0;
+            opacity: 0;
+        }
+
+        @keyframes pulse-travel-1 {
+            0% { left: 0%; opacity: 1; }
+            100% { left: 100%; opacity: 1; }
+        }
+
+        /* Interactive Test Trigger */
+        .api-trigger-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-dark-blue) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 158, 221, 0.2);
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 158, 221, 0.35);
+        }
+
+        .action-button:active {
+            transform: translateY(0);
+        }
+
+        .action-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Developer Console Console Panel */
+        .developer-console {
+            background-color: var(--console-bg);
+            border: 1px solid var(--console-border);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #f8fafc;
+            height: 200px;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .console-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--console-comment);
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--console-border);
+            padding-bottom: 8px;
+        }
+
+        .console-dot-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .console-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .console-dot-red { background: #ef4444; }
+        .console-dot-yellow { background: #f59e0b; }
+        .console-dot-green { background: #10b981; }
+
+        .console-output {
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+
+        .console-log-entry {
+            margin-bottom: 6px;
+        }
+
+        .console-timestamp {
+            color: var(--console-comment);
+            margin-right: 8px;
+        }
+
+        .console-info {
+            color: #38bdf8;
+        }
+
+        .console-success {
+            color: #4ade80;
+        }
+
+        .console-error {
+            color: #f87171;
+        }
+
+        /* --- DOCKER CONFIG FILE INSPECTOR --- */
+        .inspector-tabs {
+            display: flex;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 8px;
+            gap: 4px;
+            margin-bottom: 15px;
+        }
+
+        .inspector-tab-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .inspector-tab-btn.active {
+            background: #ffffff;
+            color: var(--text-dark);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .code-block-container {
+            position: relative;
+            background: var(--console-bg);
+            border: 1px solid var(--console-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .code-block-header {
+            background: #1e293b;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #0f172a;
+        }
+
+        .code-filename {
+            color: #94a3b8;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+        }
+
+        .copy-button {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            transition: color 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .copy-button:hover {
+            color: #ffffff;
+        }
+
+        .code-block {
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #e2e8f0;
+            overflow-x: auto;
+            max-height: 350px;
+            margin: 0;
+            white-space: pre;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            margin-top: auto;
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 30px 40px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .footer-brand {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            color: var(--brand-dark-blue);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* SVGs */
+        .icon {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+            display: inline-block;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- --- HIGH-FIDELITY DEVSECOPS BANNER HEADER --- -->
+    <header class="banner-header">
+        <div class="banner-left">
+            <div class="logo-container">
+                <div class="logo-text-wrapper">
+                    <!-- High-Fidelity brand text replication matching provided image -->
+                    <h1 class="logo-main-text" id="mainHeaderTitle">
+                        dev<span class="capital-sec">Sec</span>ops
+                    </h1>
+                </div>
+                <span class="logo-tagline">BUILD FOR SCALE</span>
+            </div>
+            
+            <!-- Diagonal stripes decoration matching the image design -->
+            <div class="header-stripes">
+                <div class="header-stripe-1"></div>
+                <div class="header-stripe-2"></div>
+            </div>
+        </div>
+
+        <!-- Slanted polygon banner on right side with address details -->
+        <div class="banner-right-polygon">
+            <div class="address-box">
+                <div class="address-name">DevSecOps.ai</div>
+                <div class="address-line">2nd Floor, Plot No. 552P</div>
+                <div class="address-line">Sec 2 Kurukshetra, Haryana</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- --- MAIN LAYOUT --- -->
+    <main class="dashboard-container">
+        
+        <!-- LEFT COLUMN: ASSIGNMENT HUB -->
+        <section>
+            <h2 class="assignment-title">Assignment 1: Automated Container Build Pipeline</h2>
+            
+            <div class="assignment-info-panel">
+                <span class="info-label">Objective</span>
+                <p class="info-desc">Grasp the fundamentals of containerisation and automated workflows.</p>
+                
+                <span class="info-label">Scenario</span>
+                <p class="info-desc">Package a simple application into a container and set up an automated pipeline that builds and stores the container image every time code is committed.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                        Assignment Tasks Checklist
+                    </h3>
+                    <span style="font-size: 12px; font-weight: 600; color: var(--brand-blue)" id="completionRatio">0/3 Completed</span>
+                </div>
+                <div class="card-body" style="padding-top: 10px;">
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">
+                        Interactive checklist mapping the assignment workflow. Click tasks to simulate and verify completion.
+                    </p>
+                    
+                    <div class="task-list">
+                        <!-- Task 1 -->
+                        <div class="task-item" id="task1" onclick="toggleTask(1)">
+                            <div class="checkbox-container">
+                                <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke="currentColor" /></svg>
+                            </div>
+                            <div class="task-content">
+                                <h4 class="task-title">App Setup</h4>
+                                <p class="task-description">Create a basic "Hello World" web application (Node.js/Express.js).</p>
+                            </div>
+                            <span class="task-badge" id="badge1">Pending API</span>
+                        </div>
+
+                        <!-- Task 2 -->
+                        <div class="task-item" id="task2" onclick="toggleTask(2)">
+                            <div class="checkbox-container">
+                                <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke="currentColor" /></svg>
+                            </div>
+                            <div class="task-content">
+                                <h4 class="task-title">Containerize Application</h4>
+                                <p class="task-description">Write production-hardened Dockerfiles to package and run services.</p>
+                            </div>
+                            <span class="task-badge" id="badge2">Pending Config</span>
+                        </div>
+
+                        <!-- Task 3 -->
+                        <div class="task-item" id="task3" onclick="toggleTask(3)">
+                            <div class="checkbox-container">
+                                <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke="currentColor" /></svg>
+                            </div>
+                            <div class="task-content">
+                                <h4 class="task-title">Automate Pipeline CI/CD</h4>
+                                <p class="task-description">Configure GitHub Actions to build and push docker images on commit to main.</p>
+                            </div>
+                            <span class="task-badge" id="badge3">Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deliverables -->
+            <div class="deliverables-panel">
+                <h4 class="deliverables-title">
+                    <svg class="icon" style="color: var(--brand-blue)" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    Required Submission Deliverables
+                </h4>
+                <ul class="deliverables-list">
+                    <li><strong>GitHub Repository Link:</strong> Complete code structure including separate <code>frontend</code> and <code>backend</code> layers, and specific Dockerfiles.</li>
+                    <li><strong>Docker Hub Images:</strong> Public repositories for both <code>devsecops-backend</code> and <code>devsecops-frontend</code> container images.</li>
+                    <li><strong>Successful GitHub Actions Run:</strong> Access link to the workflow run logs along with verifying screenshots.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: INTERACTIVE PIPELINE TEST BENCH -->
+        <section>
+            <h2 class="assignment-title" style="border-color: var(--success-green);">Pipeline Interactive Test Bench</h2>
+            <p class="bench-subtitle">Real-time local cluster monitoring and active sandbox emulator.</p>
+
+            <!-- Live Status indicators -->
+            <div class="telemetry-grid">
+                <div class="telemetry-card">
+                    <span class="telemetry-label">Express.js API</span>
+                    <span class="telemetry-value" id="apiTelemetryVal">
+                        <span class="status-dot" id="apiDot"></span>
+                        <span id="apiStatusText">Checking...</span>
+                    </span>
+                </div>
+                <div class="telemetry-card">
+                    <span class="telemetry-label">Node Server Uptime</span>
+                    <span class="telemetry-value mono" id="uptimeTelemetryVal">--</span>
+                </div>
+                <div class="telemetry-card">
+                    <span class="telemetry-label">Express RSS Memory</span>
+                    <span class="telemetry-value mono" id="memoryTelemetryVal">--</span>
+                </div>
+                <div class="telemetry-card">
+                    <span class="telemetry-label">OS Platform / Version</span>
+                    <span class="telemetry-value mono" style="font-size: 11px;" id="envTelemetryVal">--</span>
+                </div>
+            </div>
+
+            <!-- Interactive Request Pipeline Map -->
+            <div class="pipeline-map-wrapper">
+                <div class="pipeline-title">Local Dev Container Cluster Flow</div>
+                <div class="pipeline-flow">
+                    <!-- Node 1: Browser -->
+                    <div class="pipeline-node active" id="nodeClient">
+                        <div class="node-icon-box">
+                            <svg style="width: 24px; height: 24px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                        </div>
+                        <span class="node-label">Browser Client</span>
+                    </div>
+
+                    <!-- Link 1 -->
+                    <div class="pipeline-link">
+                        <div class="pipeline-link-active" id="linkActive1"></div>
+                        <div class="pipeline-link-pulse" id="pulse1"></div>
+                    </div>
+
+                    <!-- Node 2: Nginx Proxy -->
+                    <div class="pipeline-node" id="nodeProxy">
+                        <div class="node-icon-box">
+                            <svg style="width: 24px; height: 24px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                        </div>
+                        <span class="node-label">nginx (Port 80)</span>
+                    </div>
+
+                    <!-- Link 2 -->
+                    <div class="pipeline-link">
+                        <div class="pipeline-link-active" id="linkActive2"></div>
+                        <div class="pipeline-link-pulse" id="pulse2"></div>
+                    </div>
+
+                    <!-- Node 3: Express Backend -->
+                    <div class="pipeline-node" id="nodeBackend">
+                        <div class="node-icon-box">
+                            <svg style="width: 24px; height: 24px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" /></svg>
+                        </div>
+                        <span class="node-label">Express API (3000)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Trigger Button -->
+            <div class="api-trigger-box">
+                <button class="action-button" id="triggerBtn" onclick="executePipelineCall()">
+                    <svg style="width: 20px; height: 20px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                    Test Pipeline Connection
+                </button>
+            </div>
+
+            <!-- Console Logger -->
+            <div class="card">
+                <div class="card-header" style="background: #1e293b; border-color: #0f172a; padding: 12px 20px;">
+                    <div class="card-title" style="color: #94a3b8; font-size: 14px;">
+                        <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        Request Terminal Logs
+                    </div>
+                    <div class="console-dot-group">
+                        <div class="console-dot console-dot-red"></div>
+                        <div class="console-dot console-dot-yellow"></div>
+                        <div class="console-dot console-dot-green"></div>
+                    </div>
+                </div>
+                <div class="developer-console" id="terminalConsole">
+                    <div class="console-output" id="terminalOutput"></div>
+                </div>
+            </div>
+
+            <!-- Code Inspector tabs -->
+            <div class="inspector-tabs">
+                <button class="inspector-tab-btn active" onclick="loadConfigFile('backendDocker')">Dockerfile (Backend)</button>
+                <button class="inspector-tab-btn" onclick="loadConfigFile('frontendDocker')">Dockerfile (Frontend)</button>
+                <button class="inspector-tab-btn" onclick="loadConfigFile('nginxConfig')">nginx.conf</button>
+                <button class="inspector-tab-btn" onclick="loadConfigFile('dockerCompose')">docker-compose.yml</button>
+            </div>
+
+            <!-- Code viewer block -->
+            <div class="code-block-container">
+                <div class="code-block-header">
+                    <span class="code-filename" id="currentFileName">backend/Dockerfile</span>
+                    <button class="copy-button" onclick="copyCurrentCode()">
+                        <svg style="width: 14px; height: 14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
+                        <span id="copyBtnText">Copy Code</span>
+                    </button>
+                </div>
+                <pre class="code-block"><code id="codeContentArea">Loading configuration file...</code></pre>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- --- FOOTER --- -->
+    <footer>
+        <div class="footer-brand">
+            dev<span style="color: var(--brand-blue)">Sec</span>ops.ai
+        </div>
+        <p>Assignment 1: Automated Container Build Pipeline Sandbox submission portal.</p>
+        <p style="margin-top: 6px; font-size: 11px; opacity: 0.8;">Built using Node.js, Express.js, Nginx, Docker & GitHub Actions. All rights reserved.</p>
+    </footer>
+
+    <!-- JS Logic and animations -->
+    <script>
+        // Core variables
+        let tasksCompleted = {
+            1: false,
+            2: false,
+            3: false
+        };
+
+        // File dictionary contents
+        const configFiles = {
+            backendDocker: {
+                name: "backend/Dockerfile",
+                content: `FROM node:18-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+
+RUN npm ci --omit=dev
+
+COPY app.js .
+
+# Create non-root user for security
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+USER appuser
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \\
+  CMD node -e "require('http').get('http://localhost:3000/api/hello',r=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"
+
+CMD ["npm", "start"]`
+            },
+            frontendDocker: {
+                name: "frontend/Dockerfile",
+                content: `FROM nginx:alpine
+
+COPY index.html /usr/share/nginx/html/index.html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]`
+            },
+            nginxConfig: {
+                name: "frontend/nginx.conf",
+                content: `server {
+    listen 80;
+    server_name localhost;
+
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://backend:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}`
+            },
+            dockerCompose: {
+                name: "docker-compose.yml",
+                content: `version: "3.8"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: devsecops-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: devsecops-frontend
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend`
+            }
+        };
+
+        let currentActiveFileKey = 'backendDocker';
+
+        // Load specific configuration file in inspector
+        function loadConfigFile(fileKey) {
+            currentActiveFileKey = fileKey;
+            
+            // Manage active tabs
+            const tabs = document.querySelectorAll('.inspector-tab-btn');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Get clicked button element
+            const clickedBtn = Array.from(tabs).find(t => {
+                const text = t.textContent.toLowerCase();
+                if (fileKey === 'backendDocker') return text.includes('backend');
+                if (fileKey === 'frontendDocker') return text.includes('frontend');
+                if (fileKey === 'nginxConfig') return text.includes('nginx');
+                if (fileKey === 'dockerCompose') return text.includes('compose');
+                return false;
+            });
+            if (clickedBtn) clickedBtn.classList.add('active');
+
+            // Render content
+            const fileData = configFiles[fileKey];
+            document.getElementById('currentFileName').textContent = fileData.name;
+            document.getElementById('codeContentArea').textContent = fileData.content;
+            
+            // Reset copy button
+            const copyBtnText = document.getElementById('copyBtnText');
+            copyBtnText.textContent = "Copy Code";
+            
+            // Interactive checklist verification
+            if (fileKey === 'backendDocker' || fileKey === 'frontendDocker') {
+                setTaskCompleted(2, true); // Dockerfiles inspected
+            }
+        }
+
+        // Copy current file code to clipboard
+        function copyCurrentCode() {
+            const codeText = document.getElementById('codeContentArea').textContent;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const copyBtnText = document.getElementById('copyBtnText');
+                copyBtnText.innerHTML = "Copied ✓";
+                setTimeout(() => {
+                    copyBtnText.textContent = "Copy Code";
+                }, 2000);
+            }).catch(err => {
+                console.error("Clipboard copy failed", err);
+            });
+        }
+
+        // Add log entries to terminal console
+        function addTerminalLog(message, type = 'info') {
+            const consoleBox = document.getElementById('terminalOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            let typeClass = 'console-info';
+            if (type === 'success') typeClass = 'console-success';
+            if (type === 'error') typeClass = 'console-error';
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = 'console-log-entry';
+            logEntry.innerHTML = `<span class="console-timestamp">[${timestamp}]</span><span class="${typeClass}">➔ ${message}</span>`;
+            
+            consoleBox.appendChild(logEntry);
+            
+            // Keep scrolled to bottom
+            const terminalConsole = document.getElementById('terminalConsole');
+            terminalConsole.scrollTop = terminalConsole.scrollHeight;
+        }
+
+        // Interactive Checklist Actions
+        function toggleTask(id) {
+            setTaskCompleted(id, !tasksCompleted[id]);
+        }
+
+        function setTaskCompleted(id, val) {
+            tasksCompleted[id] = val;
+            const taskCard = document.getElementById(`task${id}`);
+            const badge = document.getElementById(`badge${id}`);
+            
+            if (val) {
+                taskCard.classList.add('completed');
+                badge.textContent = "Completed ✓";
+                badge.className = "task-badge completed";
+                addTerminalLog(`Task ${id} completed: verified locally by sandbox client`, 'success');
+            } else {
+                taskCard.classList.remove('completed');
+                if (id === 1) {
+                    badge.textContent = "Pending API";
+                } else if (id === 2) {
+                    badge.textContent = "Pending Config";
+                } else {
+                    badge.textContent = "Ready";
+                }
+                badge.className = "task-badge";
+            }
+            updateCompletionTracker();
+        }
+
+        function updateCompletionTracker() {
+            let count = 0;
+            for (let k in tasksCompleted) {
+                if (tasksCompleted[k]) count++;
+            }
+            document.getElementById('completionRatio').textContent = `${count}/3 Completed`;
+        }
+
+        // Real Telemetry Polling function
+        async function fetchTelemetry() {
+            const apiDot = document.getElementById('apiDot');
+            const apiText = document.getElementById('apiStatusText');
+            
+            try {
+                const response = await fetch('/health');
+                if (!response.ok) throw new Error('Unhealthy');
+                
+                const data = await response.json();
+                
+                // Set green light
+                apiDot.className = "status-dot active";
+                apiText.textContent = "Healthy & Online";
+                apiText.style.color = "var(--success-green)";
+                
+                // Uptime formatted
+                const sec = Math.round(data.uptime || 0);
+                const hrs = Math.floor(sec / 3600);
+                const mins = Math.floor((sec % 3600) / 60);
+                const secs = sec % 60;
+                document.getElementById('uptimeTelemetryVal').textContent = 
+                    `${hrs > 0 ? hrs + 'h ' : ''}${mins > 0 ? mins + 'm ' : ''}${secs}s`;
+                
+                // Memory RSS
+                document.getElementById('memoryTelemetryVal').textContent = `${data.memory.rss} MB`;
+                
+                // System Environment
+                document.getElementById('envTelemetryVal').textContent = 
+                    `Node ${data.nodeVersion} (${data.platform})`;
+                
+                // Set pipeline node active states
+                document.getElementById('nodeProxy').className = "pipeline-node connected";
+                document.getElementById('nodeBackend').className = "pipeline-node connected";
+                
+                return true;
+            } catch(e) {
+                // Set red light
+                apiDot.className = "status-dot";
+                apiText.textContent = "Service Offline";
+                apiText.style.color = "var(--danger-red)";
+                
+                document.getElementById('uptimeTelemetryVal').textContent = "--";
+                document.getElementById('memoryTelemetryVal').textContent = "--";
+                document.getElementById('envTelemetryVal').textContent = "Connection refused";
+                
+                document.getElementById('nodeProxy').className = "pipeline-node";
+                document.getElementById('nodeBackend').className = "pipeline-node";
+                
+                return false;
+            }
+        }
+
+        // Interactive Pulse Animation Pipeline Simulator
+        async function executePipelineCall() {
+            const triggerBtn = document.getElementById('triggerBtn');
+            const clientNode = document.getElementById('nodeClient');
+            const proxyNode = document.getElementById('nodeProxy');
+            const backendNode = document.getElementById('nodeBackend');
+            
+            const pulse1 = document.getElementById('pulse1');
+            const pulse2 = document.getElementById('pulse2');
+            const link1 = document.getElementById('linkActive1');
+            const link2 = document.getElementById('linkActive2');
+            
+            triggerBtn.disabled = true;
+            
+            // Phase 1: Client initiate request
+            addTerminalLog("Initiating HTTP client connection to Nginx gateway...");
+            clientNode.classList.add('active');
+            
+            // Phase 2: Travel to Nginx proxy
+            pulse1.style.animation = "pulse-travel-1 0.6s linear forwards";
+            link1.style.width = "100%";
+            
+            await new Promise(r => setTimeout(r, 600));
+            
+            // Reached Nginx
+            addTerminalLog("Nginx gateway resolved: Forwarding proxy request to upstream services...", "info");
+            proxyNode.classList.add('active');
+            
+            // Phase 3: Travel to Backend
+            pulse2.style.animation = "pulse-travel-1 0.6s linear forwards";
+            link2.style.width = "100%";
+            
+            await new Promise(r => setTimeout(r, 600));
+            
+            // Reached Backend
+            addTerminalLog("Upstream Express server connected: processing REST pipeline...", "info");
+            backendNode.classList.add('active');
+            
+            // Call API actually
+            try {
+                const res = await fetch('/api/hello');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                
+                const data = await res.json();
+                
+                addTerminalLog("HTTP 200 OK: payload served successfully by Express.js API", "success");
+                addTerminalLog(`Payload: ${JSON.stringify(data)}`, "success");
+                
+                // Completed Task 1
+                setTaskCompleted(1, true);
+                
+            } catch (err) {
+                addTerminalLog(`HTTP Pipeline Error: ${err.message}`, "error");
+            } finally {
+                // Clean up animations and states
+                setTimeout(() => {
+                    pulse1.style.animation = "none";
+                    pulse2.style.animation = "none";
+                    link1.style.width = "0";
+                    link2.style.width = "0";
+                    
+                    clientNode.classList.remove('active');
+                    proxyNode.classList.remove('active');
+                    backendNode.classList.remove('active');
+                    
+                    triggerBtn.disabled = false;
+                    fetchTelemetry();
+                }, 3000);
+            }
+        }
+
+        // On Page Load
+        window.addEventListener('load', () => {
+            // Write welcome logs
+            addTerminalLog("DevSecOps Sandbox Terminal active. Client initialized.", "info");
+            addTerminalLog("Polling background Docker container cluster parameters...");
+            
+            // Load default configuration
+            loadConfigFile('backendDocker');
+            
+            // Telemetry loop
+            fetchTelemetry();
+            setInterval(fetchTelemetry, 5000);
+        });
+    </script>
+</body>
+</html>
